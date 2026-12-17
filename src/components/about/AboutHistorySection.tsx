@@ -11,7 +11,7 @@ import { AboutHistoryVerticalStepBranch } from "@/components/about/AboutHistoryV
 import { cn } from "@/lib/utils";
 
 interface AboutHistorySectionProps {
-  sectionRef?: RefObject<HTMLElement | null>;
+  sectionRef?: RefObject<HTMLDivElement | null>;
   scrollRef?: RefObject<HTMLDivElement | null>;
   className?: string;
 }

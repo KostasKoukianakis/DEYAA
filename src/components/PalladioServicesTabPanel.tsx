@@ -1,10 +1,9 @@
 import { Download } from "lucide-react";
-import * as Icons from "lucide-react";
+import { FileText } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { useActiveDocuments, useIncrementDownloadCount } from "@/hooks/useDocuments";
+import { useActiveDocuments } from "@/integrations/wordpress/client";
 import { usePalladioServicesTabPanelEffects } from "@/hooks/usePalladioServicesTabPanelEffects";
-import { getPublicUrl, STORAGE_BUCKETS } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import { PalladioServiceHeroIcon } from "@/components/PalladioServiceHeroIcons";
 import { PalladioServiceAccordionGroup } from "@/components/PalladioServiceAccordion";
@@ -28,18 +27,6 @@ function escapeRegExp(value: string) {
 
 function ServicesDocumentsDownloads() {
   const { data: documents = [], isLoading } = useActiveDocuments();
-  const incrementDownload = useIncrementDownloadCount();
-
-  const handleDownload = async (docId: string, filePath: string) => {
-    await incrementDownload.mutateAsync(docId);
-    window.open(getPublicUrl(STORAGE_BUCKETS.DOCUMENTS, filePath), "_blank");
-  };
-
-  const getIconComponent = (iconName: string | null) => {
-    if (!iconName) return Icons.FileText;
-    return (Icons as Record<string, typeof Icons.FileText>)[iconName] || Icons.FileText;
-  };
-
   if (isLoading) {
     return <p className="palladio-services-page__accordion-text">Φόρτωση εγγράφων…</p>;
   }
@@ -55,12 +42,10 @@ function ServicesDocumentsDownloads() {
   return (
     <div className="palladio-services-page__docs-grid">
       {documents.map((doc) => {
-        const IconComponent = getIconComponent(doc.icon_name);
-
         return (
           <article key={doc.id} className="palladio-services-page__doc-card">
             <div className="palladio-services-page__doc-head">
-              <IconComponent className="palladio-services-page__doc-icon" aria-hidden />
+              <FileText className="palladio-services-page__doc-icon" aria-hidden />
               <h4 className="palladio-services-page__doc-title">{doc.title}</h4>
             </div>
             {doc.description && (
@@ -73,7 +58,7 @@ function ServicesDocumentsDownloads() {
               variant="outline"
               size="sm"
               className="palladio-services-page__doc-btn"
-              onClick={() => handleDownload(doc.id, doc.file_path)}
+              onClick={() => window.open(doc.file_path, "_blank", "noopener,noreferrer")}
             >
               <Download className="h-3.5 w-3.5" aria-hidden />
               Κατεβάστε PDF
@@ -135,7 +120,15 @@ export function PalladioServicesTabPanel({ section, isActive }: PalladioServices
           </div>
 
           <div className="palladio-services-page__service-content">
-            <PalladioServiceAccordionGroup blocks={section.blocks} />
+            <PalladioServiceAccordionGroup blocks={[
+              ...section.blocks,
+              ...(window.deyaa?.lists?.[section.id + "Faq"] ?? []).map((item, index) => ({
+                id: section.id + "-faq-" + index,
+                title: item.title,
+                paragraphs: [item.description],
+                decorIconId: "headset" as const,
+              })),
+            ]} />
 
             {section.id === "documents" && (
               <div className="palladio-services-page__docs">

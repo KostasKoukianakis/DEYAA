@@ -4,6 +4,6 @@ export const homeSections = [
   { id: "section-03", index: "03", label: "Υπηρεσίες" },
   { id: "section-04", index: "04", label: "Νέα" },
   { id: "section-05", index: "05", label: "Επικοινωνία" },
-] as const;
+].filter(section => !window.deyaa?.hidden?.includes(section.id));
 
-export type HomeSection = (typeof homeSections)[number];
+export interface HomeSection { id: string; index: string; label: string }

@@ -1,7 +1,7 @@
 import type { FormValidationIssue } from "@/data/deyaaFormValidationMessages";
 import { contactFormValidationMessages } from "@/data/deyaaFormValidationMessages";
 import { focusFormField } from "@/lib/formFieldFocus";
-import type { FormEvent, InvalidEvent } from "react";
+import type { FormEvent } from "react";
 
 const FIELD_MESSAGES: Record<string, FormValidationIssue> = {
   firstName: contactFormValidationMessages.firstName,
@@ -186,7 +186,7 @@ export function focusInvalidField(form: HTMLFormElement) {
 }
 
 export function setGreekFieldValidity(
-  event: InvalidEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
+  event: FormEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
 ) {
   const field = event.currentTarget;
   const issue = getContactFieldValidationIssue(field);

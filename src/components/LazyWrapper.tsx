@@ -1,4 +1,4 @@
-import { lazy, Suspense, ComponentType } from 'react';
+import React, { lazy, Suspense, ComponentType } from 'react';
 
 // Loading component for lazy loaded components
 const LazySpinner = () => (
@@ -13,12 +13,12 @@ const LazySpinner = () => (
  */
 export function withLazyLoading<T extends ComponentType<any>>(
   importFunc: () => Promise<{ default: T }>,
-  fallback: React.ComponentType = LazySpinner
+  Fallback: React.ComponentType = LazySpinner
 ) {
   const LazyComponent = lazy(importFunc);
 
   return (props: React.ComponentProps<T>) => (
-    <Suspense fallback={<fallback />}>
+    <Suspense fallback={<Fallback />}>
       <LazyComponent {...props} />
     </Suspense>
   );

@@ -35,19 +35,21 @@ interface BillCalculation {
   category: string;
 }
 
+const rates = {fixed:15, water:0.45, sewer:0.30, residential:1, commercial:1.5, industrial:2, agricultural:0.8, ...window.deyaa?.rates};
+const euros = (amount: number) => amount.toLocaleString("el-GR", {minimumFractionDigits:2,maximumFractionDigits:4});
 const RATE_CATEGORIES = [
-  { value: "residential", label: "Οικιακή Χρήση", multiplier: 1.0 },
-  { value: "commercial", label: "Επαγγελματική Χρήση", multiplier: 1.5 },
-  { value: "industrial", label: "Βιομηχανική Χρήση", multiplier: 2.0 },
-  { value: "agricultural", label: "Γεωργική Χρήση", multiplier: 0.8 },
+  { value: "residential", label: "Οικιακή Χρήση", multiplier: rates.residential },
+  { value: "commercial", label: "Επαγγελματική Χρήση", multiplier: rates.commercial },
+  { value: "industrial", label: "Βιομηχανική Χρήση", multiplier: rates.industrial },
+  { value: "agricultural", label: "Γεωργική Χρήση", multiplier: rates.agricultural },
 ] as const;
 
 const SIDE_INPUTS = ["Κατανάλωση σε m³", "Κατηγορία χρήσης", "Τριμηνιαία περίοδος"] as const;
 
 const PRICING_LINES = [
-  { icon: Receipt, title: "Σταθερή", text: "15,00 € / τρίμηνο" },
-  { icon: Droplets, title: "Ύδρευση", text: "0,45 € / m³ (οικιακή)" },
-  { icon: Layers, title: "Αποχέτευση", text: "0,30 € / m³ (οικιακή)" },
+  { icon: Receipt, title: "Σταθερή", text: `${euros(rates.fixed)} € / τρίμηνο` },
+  { icon: Droplets, title: "Ύδρευση", text: `${euros(rates.water * rates.residential)} € / m³ (οικιακή)` },
+  { icon: Layers, title: "Αποχέτευση", text: `${euros(rates.sewer * rates.residential)} € / m³ (οικιακή)` },
 ] as const;
 
 const CALC_INFO = [
@@ -63,10 +65,10 @@ const breadcrumbs = [
 
 const calculateBill = (consumption: number, category: string): BillCalculation => {
   const categoryMultiplier =
-    RATE_CATEGORIES.find((cat) => cat.value === category)?.multiplier || 1.0;
-  const fixedCharge = 15.0;
-  const waterCharge = consumption * 0.45 * categoryMultiplier;
-  const sewerCharge = consumption * 0.3 * categoryMultiplier;
+    RATE_CATEGORIES.find((cat) => cat.value === category)?.multiplier ?? 1.0;
+  const fixedCharge = rates.fixed;
+  const waterCharge = consumption * rates.water * categoryMultiplier;
+  const sewerCharge = consumption * rates.sewer * categoryMultiplier;
 
   return {
     consumption,

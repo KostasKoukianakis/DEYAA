@@ -68,7 +68,7 @@ function parseStatCount(stat: AboutMissionStat): {
 }
 
 function formatCountValue(
-  count: { countTo: number; prefix?: string; decimals?: number },
+  count: { countTo?: number; prefix?: string; decimals?: number },
   value: number,
 ) {
   const prefix = count.prefix ?? "";

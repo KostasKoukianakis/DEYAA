@@ -1,7 +1,8 @@
+import { Newsletter } from "./Newsletter";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { Facebook, Instagram, Youtube } from "lucide-react";
-import deyaLogo from "@/pages/images/deya_logo.png";
+import { SiteLogo } from "@/components/SiteLogo";
 import { footerLegalLinks, footerMenuColumns } from "@/data/deyaaFooterLinks";
 import { usePalladioMarquee } from "@/hooks/usePalladioMarquee";
 import { usePalladioFooterEntrance } from "@/hooks/usePalladioFooterEntrance";
@@ -88,7 +89,7 @@ export function PalladioFooter({ className }: PalladioFooterProps) {
       <div className="palladio-footer__body">
         <div className="palladio-footer__logo-row">
           <Link to="/" className="palladio-footer__logo-link">
-            <img src={deyaLogo} alt="ΔΕΥΑΑ Αποκορώνου" className="palladio-footer__logo" />
+            <SiteLogo footer alt="ΔΕΥΑΑ Αποκορώνου" className="palladio-footer__logo" />
           </Link>
         </div>
 
@@ -114,6 +115,7 @@ export function PalladioFooter({ className }: PalladioFooterProps) {
                 </a>
               </p>
             </div>
+            <Newsletter />
           </div>
 
           <div className="palladio-footer__menu-grid">

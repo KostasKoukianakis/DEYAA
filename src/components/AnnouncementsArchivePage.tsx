@@ -3,12 +3,11 @@ import { Link, useSearchParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { AnnouncementsHeroPipes } from "@/components/AnnouncementsHeroPipes";
 import { DeyaaContactSection } from "@/components/DeyaaContactSection";
-import { usePublishedPosts } from "@/hooks/usePosts";
+import { usePublishedPosts } from "@/integrations/wordpress/announcements";
 import {
   AnnouncementArchiveItem,
   categoryToSlug,
   deyaaAnnouncementsArchiveCopy,
-  deyaaAnnouncementsFallback,
   pickFallbackImage,
 } from "@/data/deyaaAnnouncementsArchive";
 import { useAnnouncementsArchiveEntrance } from "@/hooks/useAnnouncementsArchiveEntrance";
@@ -61,10 +60,7 @@ export function AnnouncementsArchivePage() {
 
   const { data: posts = [], isLoading, error } = usePublishedPosts();
 
-  const items = useMemo(() => {
-    const fromDb = mapPostsToArchiveItems(posts);
-    return fromDb.length > 0 ? fromDb : deyaaAnnouncementsFallback;
-  }, [posts]);
+  const items = useMemo(() => mapPostsToArchiveItems(posts), [posts]);
 
   const filters = useMemo(() => {
     const map = new Map<string, string>();
@@ -212,7 +208,7 @@ export function AnnouncementsArchivePage() {
           </div>
         </div>
 
-        {!isLoading && filteredItems.length === 0 && (
+        {!isLoading && !showLoadError && filteredItems.length === 0 && (
           <p className="palladio-news-archive__status">{copy.empty}</p>
         )}
       </section>

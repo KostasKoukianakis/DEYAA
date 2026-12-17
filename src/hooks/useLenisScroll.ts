@@ -18,6 +18,7 @@ export function useLenisScroll(enabled = true) {
       wheelMultiplier: 0.85,
       touchMultiplier: 1.4,
       smoothWheel: true,
+      prevent: () => document.documentElement.classList.contains("site-menu-open"),
       syncTouch: false,
     });
 
@@ -53,6 +54,15 @@ export function useLenisScroll(enabled = true) {
       ScrollTrigger.update();
     });
 
+    // Interrupt wheel inertia before the browser handles keyboard navigation.
+    const onPageKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || !["Home", "End"].includes(event.key)) return;
+      if (event.target !== document.body && event.target !== root) return;
+      if (root.classList.contains("site-menu-open")) return;
+      event.preventDefault();
+      lenis.scrollTo(event.key === "Home" ? 0 : lenis.limit, { immediate: true });
+    };
+    window.addEventListener("keydown", onPageKey);
     const onLenisResize = () => lenis.resize();
     window.addEventListener("resize", onLenisResize);
     window.addEventListener("load", onLenisResize);
@@ -67,6 +77,7 @@ export function useLenisScroll(enabled = true) {
     requestAnimationFrame(() => ScrollTrigger.refresh());
 
     return () => {
+      window.removeEventListener("keydown", onPageKey);
       window.removeEventListener("resize", onLenisResize);
       window.removeEventListener("load", onLenisResize);
       ScrollTrigger.defaults({ scroller: window });

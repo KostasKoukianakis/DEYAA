@@ -5,7 +5,7 @@ type MunicipalityBoundaryFeature = {
   properties: Record<string, unknown>;
   geometry: {
     type: "MultiPolygon" | "Polygon";
-    coordinates: number[][][] | number[][][][];
+    coordinates: unknown;
   };
 };
 

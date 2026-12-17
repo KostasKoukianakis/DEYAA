@@ -1,7 +1,7 @@
 import { useRef, type RefObject } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { deyaaNewsPosts, type DeyaaNewsPost } from "@/data/deyaaNewsPosts";
+import type { DeyaaNewsPost } from "@/data/deyaaNewsPosts";
 import { usePalladioNewsTimeline } from "@/hooks/usePalladioNewsTimeline";
 import { usePalladioNewsEntrance } from "@/hooks/usePalladioNewsEntrance";
 
@@ -14,7 +14,7 @@ interface DeyaaNewsSectionProps {
   sectionIndex?: string;
   headline?: string;
   description?: string;
-  posts?: DeyaaNewsPost[];
+  posts: DeyaaNewsPost[];
 }
 
 /**
@@ -29,7 +29,7 @@ export function DeyaaNewsSection({
   sectionIndex = "04",
   headline = "Τα νέα της ΔΕΥΑΑ",
   description = "Η συνεχής εξέλιξη της ΔΕΥΑΑ σημαίνει έργα που προλαβαίνουν τις ανάγκες, συνεργασίες που δημιουργούν αξία και στόχους που μιλούν για δέσμευση και όραμα. Μάθετε τα τελευταία νέα από τον κόσμο μας.",
-  posts = deyaaNewsPosts,
+  posts,
 }: DeyaaNewsSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const localEndRef = useRef<HTMLElement>(null);

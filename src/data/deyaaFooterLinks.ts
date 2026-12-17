@@ -26,6 +26,7 @@ export const footerMenuColumns: FooterMenuColumn[] = [
     label: "Ενότητες",
     links: [
       { label: "Αρχική", href: "/" },
+      { label: "Διαγωνισμοί", href: "/tenders" },
       { label: "Ανακοινώσεις", href: "/announcements" },
       { label: "Επικοινωνία", href: "/contact" },
     ],

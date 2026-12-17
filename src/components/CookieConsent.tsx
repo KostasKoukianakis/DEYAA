@@ -33,13 +33,6 @@ const COOKIE_TABLE = [
     type: "Απαραίτητο",
   },
   {
-    name: "sb-*-auth-token",
-    provider: "Supabase",
-    purpose: "Αυθεντικοποίηση στον πίνακα διαχείρισης (μόνο με σύνδεση)",
-    duration: "Σύμφωνα με πολιτική παρόχου",
-    type: "Απαραίτητο",
-  },
-  {
     name: "UserWay",
     provider: "UserWay.org",
     purpose: "Προσβασιμότητα ιστοτόπου (γλυφήματα, contrast, κ.λπ.)",
@@ -74,7 +67,7 @@ export function CookieConsent() {
     <>
       {bannerVisible ? (
         <div
-          className="site-cookie-banner"
+          className="site-cookie-banner" data-lenis-prevent
           role="dialog"
           aria-labelledby="cookie-banner-title"
           aria-describedby="cookie-banner-desc"

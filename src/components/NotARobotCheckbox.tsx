@@ -1,3 +1,4 @@
+import { localSite } from "@/integrations/wordpress/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import {
@@ -157,6 +158,12 @@ export function NotARobotCheckbox({
   resetKey = 0,
   invalid = false,
 }: NotARobotCheckboxProps) {
+  if (localSite) {
+    return <label className="flex items-center gap-2">
+      <input key={resetKey} type="checkbox" onChange={event => onVerify(event.target.checked ? "local" : null)} />
+      Τοπική δοκιμή φόρμας
+    </label>;
+  }
   const version = getRecaptchaVersion();
 
   return (

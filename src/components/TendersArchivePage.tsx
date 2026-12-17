@@ -12,15 +12,13 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AnnouncementsHeroPipes } from "@/components/AnnouncementsHeroPipes";
-import { useTenders } from "@/hooks/useTenders";
-import { getPublicUrl, STORAGE_BUCKETS } from "@/lib/storage";
+import { useTenders } from "@/integrations/wordpress/client";
 import { DeyaaContactSection } from "@/components/DeyaaContactSection";
 import { useAnnouncementsArchiveEntrance } from "@/hooks/useAnnouncementsArchiveEntrance";
 import { usePalladioNewsArchiveHover } from "@/hooks/usePalladioNewsArchiveHover";
 import {
   contractTypeLabels,
   deyaaTendersArchiveCopy,
-  deyaaTendersFallback,
   DIAVGEIA_URL,
   ESHDIS_URL,
   getAvailableYears,
@@ -114,10 +112,10 @@ function sortTenders(items: TenderArchiveItem[]): TenderArchiveItem[] {
 
 function useTenderDocUrls(item: TenderArchiveItem) {
   const announcementUrl = item.announcementPdfPath
-    ? getPublicUrl(STORAGE_BUCKETS.TENDERS, item.announcementPdfPath)
+    ? item.announcementPdfPath
     : null;
   const documentsUrl = item.tenderDocumentsPath
-    ? getPublicUrl(STORAGE_BUCKETS.TENDERS, item.tenderDocumentsPath)
+    ? item.tenderDocumentsPath
     : null;
   return { announcementUrl, documentsUrl };
 }
@@ -369,7 +367,7 @@ export function TendersArchivePage() {
 
   const items = useMemo(() => {
     const fromDb = mapTendersToItems(tenders);
-    return fromDb.length > 0 ? sortTenders(fromDb) : deyaaTendersFallback;
+    return sortTenders(fromDb);
   }, [tenders]);
 
   const years = useMemo(() => getAvailableYears(items), [items]);

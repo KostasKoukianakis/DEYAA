@@ -1,3 +1,4 @@
+import { siteList } from "@/data/siteLists";
 import { Link, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Phone } from "lucide-react";
@@ -27,23 +28,14 @@ export const menuSections = [
   },
 ] as const;
 
-export const primaryLinks = [
-  { name: "Αρχική", href: "/" },
-  { name: "Ανακοινώσεις", href: "/announcements" },
-  { name: "Σχετικά", href: "/about" },
-  { name: "Επικοινωνία", href: "/contact" },
-] as const;
+export const primaryLinks = siteList("primaryLinks");
 
 export const languages = [
   { code: "EL", name: "Ελληνικά" },
   { code: "EN", name: "English" },
 ] as const;
 
-export const faultPhones = [
-  { label: "Ύδρευση", tel: "+302825340208", display: "28253-40208", detail: "24/7" },
-  { label: "Αποχέτευση", tel: "+302825340208", display: "28253-40208", detail: "24/7" },
-  { label: "Εξυπηρέτηση", tel: "+302825340213", display: "28253-40213" },
-] as const;
+export const faultPhones = siteList("faultPhones");
 
 export type Language = (typeof languages)[number];
 
@@ -145,8 +137,8 @@ export function SiteMenuOverlay({ open, onClose }: SiteMenuOverlayProps) {
   useEffect(() => {
     if (open) {
       setMounted(true);
-      const frame = requestAnimationFrame(() => {
-        requestAnimationFrame(() => setVisible(true));
+      let frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => setVisible(true));
       });
       return () => cancelAnimationFrame(frame);
     }
@@ -165,7 +157,7 @@ export function SiteMenuOverlay({ open, onClose }: SiteMenuOverlayProps) {
       aria-modal="true"
       aria-label="Κύριο μενού"
     >
-      <div className="site-menu__scroll">
+      <div className="site-menu__scroll" data-lenis-prevent>
         <div className="site-menu__grid">
           <div className="site-menu__primary">
             <nav aria-label="Κύριες σελίδες">
@@ -214,10 +206,7 @@ export function SiteMenuOverlay({ open, onClose }: SiteMenuOverlayProps) {
                 <div className="site-menu__section-inner">
                   <p className="site-menu__kicker">{section.kicker}</p>
                   <div
-                    className={cn(
-                      "site-menu__section-main",
-                      section.links.length === 0 && "site-menu__section-main--solo",
-                    )}
+                    className="site-menu__section-main"
                   >
                     <div className="site-menu__section-title-col">
                       <Link

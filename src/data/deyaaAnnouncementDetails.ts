@@ -1,6 +1,5 @@
 import { categoryToSlug, pickFallbackImage } from "@/data/deyaaAnnouncementsArchive";
-import { deyaaSeedAnnouncements, deyaaSeedAnnouncementsExtra } from "@/data/deyaaSeedAnnouncements";
-import { deyaaNewsPosts, type DeyaaNewsPost } from "@/data/deyaaNewsPosts";
+import type { DeyaaNewsPost } from "./deyaaNewsPosts";
 import { isHtmlContent, sanitizeAnnouncementHtml } from "@/lib/sanitizeHtml";
 
 export interface AnnouncementDetail {
@@ -16,17 +15,6 @@ export interface AnnouncementDetail {
   bodyHtml: string | null;
   paragraphs: string[];
 }
-
-const fallbackIds = [
-  "arch-01",
-  "arch-02",
-  "arch-03",
-  "arch-04",
-  "arch-05",
-  "arch-06",
-] as const;
-
-const allSeed = [...deyaaSeedAnnouncements, ...deyaaSeedAnnouncementsExtra];
 
 function formatGreekDate(iso: string): string {
   const d = new Date(iso);
@@ -79,20 +67,6 @@ export function buildRelatedNewsPosts(
     picked.push(source);
   }
 
-  if (picked.length < 3) {
-    for (const fallback of deyaaNewsPosts) {
-      if (picked.length >= 3) break;
-      if (fallback.id === currentId || picked.some((item) => item.id === fallback.id)) continue;
-      picked.push({
-        id: fallback.id,
-        title: `${fallback.titleLines[0]} ${fallback.titleLines[1]}`.trim(),
-        date: fallback.date,
-        href: fallback.href,
-        image: fallback.image,
-      });
-    }
-  }
-
   return picked.slice(0, 3).map((item, index) => ({
     id: item.id,
     date: item.date,
@@ -132,57 +106,6 @@ export function splitContentToParagraphs(content: string): string[] {
     .split(/\n{2,}/)
     .map((p) => p.trim())
     .filter(Boolean);
-}
-
-function buildFallbackDetail(
-  id: (typeof fallbackIds)[number],
-  index: number,
-): AnnouncementDetail {
-  const seed = allSeed[index];
-  const dateIso = seed.published_at;
-  const lead = seed.excerpt.trim();
-  const body = seed.content.trim();
-  const paragraphs =
-    lead && lead !== body
-      ? [lead, ...splitContentToParagraphs(body)]
-      : splitContentToParagraphs(body);
-
-  return {
-    id,
-    title: seed.title,
-    date: formatGreekDate(dateIso),
-    dateIso,
-    category: seed.category,
-    categorySlug: categoryToSlug(seed.category),
-    image: seed.featured_image,
-    imageAlt: seed.title,
-    excerpt: seed.excerpt,
-    bodyHtml: null,
-    paragraphs,
-  };
-}
-
-export const deyaaAnnouncementDetailsFallback: Record<string, AnnouncementDetail> =
-  Object.fromEntries(
-    fallbackIds.map((id, index) => [id, buildFallbackDetail(id, index)]),
-  );
-
-export function getFallbackAnnouncementDetail(id: string): AnnouncementDetail | null {
-  return deyaaAnnouncementDetailsFallback[id] ?? null;
-}
-
-export function buildRelatedNewsPostsFromFallback(currentId: string): DeyaaNewsPost[] {
-  const sources: RelatedNewsSource[] = Object.values(deyaaAnnouncementDetailsFallback).map(
-    (detail) => ({
-      id: detail.id,
-      title: detail.title,
-      date: detail.date,
-      href: `/announcements/${detail.id}`,
-      image: detail.image,
-      category: detail.category,
-    }),
-  );
-  return buildRelatedNewsPosts(sources, currentId);
 }
 
 export const deyaaAnnouncementDetailCopy = {

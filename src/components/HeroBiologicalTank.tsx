@@ -26,11 +26,11 @@ interface HeroBiologicalTankProps {
 function useHeroTankLightViewport() {
   const [useLightTank, setUseLightTank] = useState(() => {
     if (typeof window === "undefined") return false;
-    return window.matchMedia(`(max-width: ${HERO_TANK_LIGHT_MAX_WIDTH}px)`).matches;
+    return window.matchMedia(`(max-width: ${HERO_TANK_LIGHT_MAX_WIDTH}px), (prefers-reduced-motion: reduce)`).matches;
   });
 
   useEffect(() => {
-    const mql = window.matchMedia(`(max-width: ${HERO_TANK_LIGHT_MAX_WIDTH}px)`);
+    const mql = window.matchMedia(`(max-width: ${HERO_TANK_LIGHT_MAX_WIDTH}px), (prefers-reduced-motion: reduce)`);
     const onChange = () => setUseLightTank(mql.matches);
     mql.addEventListener("change", onChange);
     setUseLightTank(mql.matches);
@@ -102,13 +102,14 @@ export function HeroBiologicalTank({
 
     let cancelled = false;
 
+    const controller = new AbortController();
     preloadTankFrames((frame1) => {
       if (cancelled) return;
       framesRef.current[0] = frame1;
       paintFirstFrame();
       setFirstFrameReady(true);
       onFirstFrameReady?.();
-    })
+    }, controller.signal)
       .then((frames) => {
         if (cancelled) return;
         framesRef.current = frames;
@@ -116,11 +117,12 @@ export function HeroBiologicalTank({
         paintFirstFrame();
       })
       .catch(() => {
-        if (!cancelled) setFramesReady(true);
+        if (!cancelled) onFirstFrameReady?.();
       });
 
     return () => {
       cancelled = true;
+      controller.abort();
     };
   }, [paintFirstFrame, onFirstFrameReady, useLightTank]);
 

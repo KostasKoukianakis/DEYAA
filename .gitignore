@@ -29,3 +29,13 @@ tmp-*
 *.sln
 *.sw?
 .vercel
+
+# Local WordPress build and public content snapshot
+wordpress/theme/app/
+wordpress/local/posts.json
+wordpress/local/pages.json
+wordpress/local/media/
+
+wordpress/packages/
+
+wordpress/staging/release/

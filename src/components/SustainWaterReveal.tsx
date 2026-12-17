@@ -114,12 +114,12 @@ export function SustainWaterReveal({ className }: SustainWaterRevealProps) {
     if (back) {
       back.style.transform = "";
       back.style.clipPath = "none";
-      back.style.webkitClipPath = "none";
+      back.style.setProperty("-webkit-clip-path", "none");
     }
 
     if (front) {
       front.style.clipPath = "inset(100% 0 0 0)";
-      front.style.webkitClipPath = "inset(100% 0 0 0)";
+      front.style.setProperty("-webkit-clip-path", "inset(100% 0 0 0)");
       front.style.opacity = "0";
       front.style.visibility = "hidden";
     }

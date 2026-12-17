@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { usePalladioContactEntrance } from "@/hooks/usePalladioContactEntrance";
-import { useCreateContactMessage } from "@/hooks/useContactMessages";
+import { useCreateContactMessage } from "@/integrations/wordpress/client";
 import { deyaaContactTopics } from "@/data/deyaaContactTopics";
 import { contactFormValidationMessages } from "@/data/deyaaFormValidationMessages";
 import type { FormValidationIssue } from "@/data/deyaaFormValidationMessages";
@@ -156,7 +156,8 @@ export function DeyaaContactSection({
         supply_number: form.supplyNumber.trim() || null,
         address: form.address.trim() || null,
         message: form.message.trim(),
-        status: "new",
+        consent: form.privacyAccepted ? "yes" : "no",
+        captchaToken,
       });
 
       toast({
@@ -172,6 +173,8 @@ export function DeyaaContactSection({
       setFormKey((key) => key + 1);
       formRef.current?.reset();
     } catch (error: unknown) {
+      setCaptchaToken(null);
+      setFormKey(key => key + 1);
       setValidationIssueKey("submitError");
       setValidationIssue({
         ...contactFormValidationMessages.submitError,

@@ -1,15 +1,12 @@
 import { useEffect, useMemo } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { usePublishedPost, usePublishedPosts } from "@/hooks/usePosts";
-import { useTrackEvent } from "@/hooks/useAnalytics";
+import { usePublishedPost, usePublishedPosts } from "@/integrations/wordpress/announcements";
 import { DeyaaNewsSection } from "@/components/DeyaaNewsSection";
 import { DeyaaContactSection } from "@/components/DeyaaContactSection";
 import {
-  buildRelatedNewsPostsFromFallback,
   buildRelatedNewsPostsFromPublished,
   deyaaAnnouncementDetailCopy,
-  getFallbackAnnouncementDetail,
   mapPostToDetail,
   type AnnouncementDetail,
 } from "@/data/deyaaAnnouncementDetails";
@@ -122,54 +119,28 @@ function AnnouncementDetailView({ detail, newsPosts }: AnnouncementDetailViewPro
 
 export function AnnouncementDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const copy = deyaaAnnouncementDetailCopy;
-  const trackEvent = useTrackEvent();
 
   const { data: post, isLoading, error } = usePublishedPost(id);
-  const { data: allPosts = [], isLoading: isLoadingPosts } = usePublishedPosts();
-
-  const fallbackDetail = id ? getFallbackAnnouncementDetail(id) : null;
-
+  const { data: allPosts = [] } = usePublishedPosts();
   const detail = useMemo(() => {
-    if (post) {
-      const index = allPosts.findIndex((p) => p.id === post.id);
-      return mapPostToDetail(post, Math.max(index, 0));
-    }
-    return fallbackDetail;
-  }, [post, fallbackDetail, allPosts]);
+    if (!post) return null;
+    return mapPostToDetail(post, Math.max(allPosts.findIndex(item => item.id === post.id), 0));
+  }, [post, allPosts]);
 
-  const newsPosts = useMemo(() => {
-    if (!id) return [];
-    if (allPosts.length > 0) {
-      return buildRelatedNewsPostsFromPublished(allPosts, id);
-    }
-    if (!isLoadingPosts) {
-      return buildRelatedNewsPostsFromFallback(id);
-    }
-    return [];
-  }, [allPosts, id, isLoadingPosts]);
-
-  useEffect(() => {
-    if (!post?.id) return;
-    trackEvent.mutate({
-      event_type: "view",
-      entity_type: "post",
-      entity_id: post.id,
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [post?.id]);
+  const newsPosts = useMemo(
+    () => id && allPosts.length >= 4 ? buildRelatedNewsPostsFromPublished(allPosts, id) : [],
+    [allPosts, id],
+  );
 
   useEffect(() => {
     if (detail?.title) {
       document.title = `${detail.title} · ΔΕΥΑΑ`;
     }
-    return () => {
-      document.title = "ΔΕΥΑΑ";
-    };
+
   }, [detail?.title]);
 
-  if (isLoading && !fallbackDetail) {
+  if (isLoading) {
     return (
       <main className="palladio-news-article">
         <p className="palladio-news-article__status">{copy.loading}</p>
@@ -181,18 +152,13 @@ export function AnnouncementDetailPage() {
     return (
       <main className="palladio-news-article">
         <div className="palladio-news-article__hero-inner">
-          <p className="palladio-news-article__status">{copy.notFound}</p>
+          <p className="palladio-news-article__status">{error ? "Αδυναμία φόρτωσης ανακοίνωσης." : copy.notFound}</p>
           <Link to="/announcements" className="palladio-news-article__back-link">
             {copy.backToArchive}
           </Link>
         </div>
       </main>
     );
-  }
-
-  if (error && !fallbackDetail && !post) {
-    navigate("/announcements", { replace: true });
-    return null;
   }
 
   return <AnnouncementDetailView detail={detail} newsPosts={newsPosts} />;

@@ -76,7 +76,7 @@ export function PalladioScrollPanels({ quickLinks }: PalladioScrollPanelsProps) 
   const quickAccessSectionRef = useRef<HTMLElement>(null);
   const horizontalScrollRef = useRef<HTMLDivElement>(null);
 
-  usePalladioSectionHeights(setHeightRef, readHeightRef, [quickLinks]);
+  usePalladioSectionHeights(setHeightRef, readHeightRef, {}, [quickLinks]);
   usePalladioHorizontalScroll(quickAccessSectionRef, horizontalScrollRef);
 
   return (

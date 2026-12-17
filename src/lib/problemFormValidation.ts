@@ -51,7 +51,7 @@ export function getFirstProblemFormIssue(
       };
     },
     () => {
-      if (values.latitude != null && values.longitude != null) return null;
+      if ((values.latitude != null && values.longitude != null) || values.location.trim().length >= 5) return null;
       return {
         key: "location",
         issue: problemReportValidationMessages.location,

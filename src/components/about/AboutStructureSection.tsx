@@ -23,7 +23,7 @@ export function AboutStructureSection({ className }: AboutStructureSectionProps)
           <h2 className="about-structure__title">
             Μία επιχείρηση,
             <br />
-            πέντε κατευθύνσεις.
+            {orgDepartments.length === 5 ? "πέντε" : orgDepartments.length} κατευθύνσεις.
           </h2>
           <p className="about-structure__lead">
             Η ΔΕΥΑΑ αποτελείται από εξειδικευμένες διευθύνσεις και τμήματα που συνεργάζονται

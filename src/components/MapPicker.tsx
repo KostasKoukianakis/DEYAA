@@ -44,6 +44,8 @@ export function MapPicker({
   defaultZoom,
   fitBoundaryOnLoad = false,
 }: MapPickerProps) {
+  const key = import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim();
+  const [unavailable, setUnavailable] = useState(!key || key.startsWith("your_"));
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<google.maps.Map | null>(null);
   const markerRef = useRef<google.maps.Marker | null>(null);
@@ -64,10 +66,7 @@ export function MapPicker({
   useEffect(() => {
     const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
     
-    if (!apiKey) {
-      console.warn('⚠️ VITE_GOOGLE_MAPS_API_KEY not set. Google Maps will not work.');
-      return;
-    }
+    if (unavailable) return;
 
     if (window.google && window.google.maps) {
       setIsMapLoaded(true);
@@ -76,6 +75,7 @@ export function MapPicker({
 
     const script = document.createElement('script');
     script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places&callback=initMap`;
+    script.onerror = () => setUnavailable(true);
     script.async = true;
     script.defer = true;
     
@@ -315,17 +315,18 @@ export function MapPicker({
     }
   };
 
-  if (!import.meta.env.VITE_GOOGLE_MAPS_API_KEY) {
+  if (unavailable) {
     return (
       <div className="space-y-2">
         <Label>Τοποθεσία</Label>
         <Input
+          aria-label="Διεύθυνση ή περιοχή"
           value={location}
           onChange={(e) => onLocationChange(e.target.value, null, null)}
           placeholder="Διεύθυνση ή περιοχή"
         />
-        <p className="text-xs text-yellow-600">
-          ⚠️ Google Maps API key not configured. Add VITE_GOOGLE_MAPS_API_KEY to .env
+        <p className="text-sm text-primary">
+          Γράψτε οδό, αριθμό και περιοχή ή ένα κοντινό σημείο αναφοράς.
         </p>
       </div>
     );

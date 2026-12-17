@@ -15,6 +15,9 @@ import { HeroDataPanel } from "@/components/HeroDataPanel";
 import { HeroSustainabilityPanel } from "@/components/HeroSustainabilityPanel";
 import { SustainEnvironmentSection } from "@/components/SustainEnvironmentSection";
 import { DeyaaServicesHubSection } from "@/components/DeyaaServicesHubSection";
+import { usePublishedPosts } from "@/integrations/wordpress/announcements";
+import { buildRelatedNewsPostsFromPublished } from "@/data/deyaaAnnouncementDetails";
+import { Link } from "react-router-dom";
 import { DeyaaNewsSection } from "@/components/DeyaaNewsSection";
 import { DeyaaContactSection } from "@/components/DeyaaContactSection";
 import {
@@ -30,6 +33,27 @@ export default function Index() {
     <HomeHeroGateProvider>
       <IndexPage />
     </HomeHeroGateProvider>
+  );
+}
+
+function HomeNews() {
+  const { data, isLoading } = usePublishedPosts();
+  if (!data || data.length < 3) {
+    return (
+      <section id="section-04" className="relative z-20 bg-white px-6 py-16 text-center">
+        <Link className="underline" to="/announcements">
+          {isLoading ? "Φόρτωση ανακοινώσεων…" : "Όλες οι ανακοινώσεις"}
+        </Link>
+      </section>
+    );
+  }
+  return (
+    <DeyaaNewsSection
+      id="section-04"
+      sectionIndex="04"
+      className="relative z-20"
+      posts={buildRelatedNewsPostsFromPublished(data.slice(0, 3), "")}
+    />
   );
 }
 
@@ -138,13 +162,13 @@ function IndexPage() {
         </div>
       </div>
 
-      <div id="section-02" ref={section02Ref} className="section-02-enter relative z-20">
+      {homeSections.some(section => section.id === "section-02") && (<div id="section-02" ref={section02Ref} className="section-02-enter relative z-20">
         <div className="section-02-enter__bg" aria-hidden />
         <HeroSustainabilityPanel sectionIndex="02" />
         <SustainEnvironmentSection />
-      </div>
+      </div>)}
 
-      <DeyaaServicesHubSection
+      {homeSections.some(section => section.id === "section-03") && (<DeyaaServicesHubSection
         id="section-03"
         sectionIndex="03"
         className="relative z-20"
@@ -152,53 +176,11 @@ function IndexPage() {
         readHeightRef={servicesHubReadRef}
         pinSectionRef={servicesHubPinRef}
         scrollRef={servicesHubScrollRef}
-      />
+      />)}
 
-      <DeyaaNewsSection id="section-04" sectionIndex="04" className="relative z-20" />
+      {homeSections.some(section => section.id === "section-04") && (<HomeNews />)}
 
-      <DeyaaContactSection id="section-05" sectionIndex="05" className="relative z-20" />
+      {homeSections.some(section => section.id === "section-05") && (<DeyaaContactSection id="section-05" sectionIndex="05" className="relative z-20" />)}
     </Layout>
   );
 }
-
-/*
- * ─── Previous homepage (PalladioScrollPanels layout) — kept for reference ───
- *
- * import { Link } from "react-router-dom";
- * import { Layout } from "@/components/layout/Layout";
- * import { Button } from "@/components/ui/button";
- * import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
- * import {
- *   CreditCard,
- *   Gauge,
- *   Droplets,
- *   Waves,
- *   AlertCircle,
- *   FileText,
- *   ChevronRight,
- *   Calendar,
- * } from "lucide-react";
- * import ydreyshImage from "@/assets/YDREYSH.webp";
- * import apoxetefshImage from "@/assets/APOXETEFSH.webp";
- * import dikaiologhtikaImage from "@/assets/DIKAIOLOGHTIKA.webp";
- * import { PalladioScrollPanels } from "@/components/PalladioScrollPanels";
- * import { PalladioSectionNav } from "@/components/PalladioSectionNav";
- * import { SectionHeader } from "@/components/layout/SectionHeader";
- * import { ScrollReveal } from "@/components/ScrollReveal";
- * import paymentsBg from "@/pages/images/payments.png";
- * import metritisBg from "@/pages/images/Metrhths.png";
- * import nowaterBg from "@/pages/images/nowater.png";
- * import lhpsharxeioyBg from "@/pages/images/lhpsharxeioy.png";
- *
- * ...announcements, quickLinks, and full JSX layout...
- *
- * export default function IndexLegacy() {
- *   return (
- *     <Layout>
- *       <PalladioSectionNav />
- *       <PalladioScrollPanels quickLinks={quickLinks} />
- *       ...sections 03 & 04...
- *     </Layout>
- *   );
- * }
- */

@@ -34,7 +34,7 @@ export function HeroCenterSlogan({
 
   return (
     <div className={cn("hero-center-slogan hero-entrance-ui", className)}>
-      <h1 className="hero-center-slogan__inner">
+      <h1 aria-label={text} className="hero-center-slogan__inner">
         <span className="hero-center-slogan__copy">
           <span className="hero-center-slogan__lead">{lead}</span>
           {tail ? (

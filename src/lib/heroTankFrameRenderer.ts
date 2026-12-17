@@ -37,6 +37,7 @@ export function loadTankFrame(index: number): Promise<HTMLImageElement> {
 /** Staggered decode — pre-keyed WebP, no runtime chroma key. */
 export async function preloadTankFrames(
   onFirstFrame?: (frame: HTMLImageElement) => void,
+  signal?: AbortSignal,
 ): Promise<HTMLImageElement[]> {
   const frames: HTMLImageElement[] = new Array(HERO_TANK_FRAME_COUNT);
 
@@ -45,6 +46,7 @@ export async function preloadTankFrames(
   await yieldFrame();
 
   for (let start = 1; start < HERO_TANK_FRAME_COUNT; start += PRELOAD_BATCH_SIZE) {
+    if (signal?.aborted) return frames;
     const end = Math.min(start + PRELOAD_BATCH_SIZE, HERO_TANK_FRAME_COUNT);
     const batch = await Promise.all(
       Array.from({ length: end - start }, (_, offset) => loadTankFrame(start + offset + 1)),

@@ -504,12 +504,14 @@ function computeBrandRect(
   layoutReferenceVh?: number
 ): [number, number, number, number] {
   const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const header = document.querySelector<HTMLElement>(".site-nav-bar");
+  const minTop = viewWidth < 1024 ? (header?.offsetHeight ?? 0) : 0;
   const layoutHeight =
     layoutReferenceVh != null
       ? Math.min(viewHeight, (layoutReferenceVh / 100) * window.innerHeight)
       : viewHeight;
   const maxWidthPx = Math.min(viewWidth * 0.88, maxWidthRem * remPx);
-  const topPx = layoutHeight * (topVh / 100);
+  const topPx = Math.max(layoutHeight * (topVh / 100), minTop);
   const imageAspect = brandWidth / brandHeight;
 
   let drawW = maxWidthPx;
@@ -596,7 +598,7 @@ export function HeroWaterRipple({
   useSharedRipple = false,
   globalBoundsRef,
   pointerBoundsRef,
-  rippleSlice = [0, 1],
+  rippleSlice: [sliceStart, sliceHeight] = [0, 1],
   withCssFallback = false,
   intensity = 1,
   ambientIntensity,
@@ -640,7 +642,10 @@ export function HeroWaterRipple({
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    if (prefersReducedMotion || !interactive) return;
+    if (prefersReducedMotion || !interactive) {
+      onCanvasReady?.();
+      return;
+    }
 
     const gl = canvas.getContext("webgl", {
       alpha: overlayOnly && !(waterPlusBrand && brandImageUrl),
@@ -648,7 +653,10 @@ export function HeroWaterRipple({
       powerPreference: "high-performance",
     });
 
-    if (!gl) return;
+    if (!gl) {
+      onCanvasReady?.();
+      return;
+    }
 
     const useWaterPlusBrand = Boolean(waterPlusBrand && brandImageUrl);
     const useCausticsOnly = Boolean(causticsOnly && overlayOnly);
@@ -745,7 +753,7 @@ export function HeroWaterRipple({
     const [bgPosX, bgPosY] = parseBackgroundPosition(backgroundPosition);
 
     if (uRippleSlice) {
-      gl.uniform2f(uRippleSlice, rippleSlice[0], rippleSlice[1]);
+      gl.uniform2f(uRippleSlice, sliceStart, sliceHeight);
     }
     if (uSharedSlice) {
       gl.uniform1f(uSharedSlice, useSharedRipple ? 1.0 : 0.0);
@@ -896,7 +904,7 @@ export function HeroWaterRipple({
     const toGlobalCoords = (clientX: number, clientY: number) => {
       const bounds = resolvePointerBounds();
       const rect = bounds.getBoundingClientRect();
-      let nx = (clientX - rect.left) / rect.width;
+      const nx = (clientX - rect.left) / rect.width;
       let ny = (clientY - rect.top) / rect.height;
 
       // Pinned shader shows the lower 100svh slice of the 200svh canvas
@@ -1057,6 +1065,12 @@ export function HeroWaterRipple({
       container.addEventListener("pointerleave", onPointerLeave);
     }
 
+    let inView = true;
+    const visibility = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+    });
+    visibility.observe(container);
+
     let raf = 0;
     let ambientTimer = 0;
     let unsubscribeShared: (() => void) | undefined;
@@ -1065,6 +1079,7 @@ export function HeroWaterRipple({
       if (!useSharedRipple) {
         raf = requestAnimationFrame(render);
       }
+      if (!inView || document.hidden) return;
       if (useBrandOverlay ? !brandReady : !imageReady) return;
       if (useWaterPlusBrand && (!imageReady || !brandReady)) return;
 
@@ -1157,6 +1172,7 @@ export function HeroWaterRipple({
       if (!useSharedRipple) cancelAnimationFrame(raf);
       unsubscribeShared?.();
       ro.disconnect();
+      visibility.disconnect();
       pointerTarget.removeEventListener("pointermove", onPointerMove);
       pointerTarget.removeEventListener("pointerdown", onPointerDown);
       if (!useWindowPointer) {
@@ -1177,7 +1193,8 @@ export function HeroWaterRipple({
     useSharedRipple,
     globalBoundsRef,
     pointerBoundsRef,
-    rippleSlice,
+    sliceStart,
+    sliceHeight,
     withCssFallback,
     intensity,
     ambientIntensity,
@@ -1209,14 +1226,15 @@ export function HeroWaterRipple({
     >
       {brandImageUrl && overlayOnly && (
         <div
+          data-canvas-ready={canvasReady}
           className="hero-entrance-brand pointer-events-none absolute inset-x-0 z-[5] flex justify-center px-4"
-          style={{ top: `${brandImageTopVh}vh` }}
+          style={{ top: `max(${brandImageTopVh}vh, var(--brand-min-top, 0px))` }}
         >
           <img
             src={brandImageUrl}
             alt=""
             className="hero-shader-top-image__asset w-full object-contain"
-            style={{ maxWidth: `min(88vw, ${brandImageMaxWidthRem}rem)` }}
+            style={{ maxWidth: `min(88vw, ${brandImageMaxWidthRem}rem)`, maxHeight: "14vh" }}
             decoding="async"
             fetchPriority="high"
             draggable={false}

@@ -78,7 +78,7 @@ function MeterReadingSideCards() {
           <ChevronRight className="pe-payment-dash__card-corner" aria-hidden />
         </div>
         <ul className="pe-payment-dash__line-list">
-          {HOW_TO_DECLARE.map(({ icon: Icon, title, text, href }) => (
+          {HOW_TO_DECLARE.map(({ icon: Icon, title, text, href }: { icon: typeof ChevronRight; title: string; text: string; href?: string }) => (
             <li key={title}>
               <Icon aria-hidden />
               {href ? (

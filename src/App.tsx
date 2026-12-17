@@ -4,8 +4,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { lazy, Suspense } from "react";
-import { AuthProvider } from "@/contexts/AuthContext";
-import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { PublicSiteWidgets } from "@/components/PublicSiteWidgets";
 // import { WaterLoader } from "@/components/WaterLoader";
 
@@ -25,19 +23,7 @@ const BillCalculator = lazy(() => import("./pages/BillCalculator"));
 const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
-// Lazy load dashboard components
-const Login = lazy(() => import("./pages/dashboard/Login"));
-const DashboardLayout = lazy(() => import("./pages/dashboard/DashboardLayout"));
-const Dashboard = lazy(() => import("./pages/dashboard/Dashboard"));
-const PostsManagement = lazy(() => import("./pages/dashboard/PostsManagement"));
-const TendersManagement = lazy(() => import("./pages/dashboard/TendersManagement"));
-const DocumentsManagement = lazy(() => import("./pages/dashboard/DocumentsManagement"));
-const Analytics = lazy(() => import("./pages/dashboard/Analytics"));
-const EmailNotifications = lazy(() => import("./pages/dashboard/EmailNotifications"));
-const ProblemsManagement = lazy(() => import("./pages/dashboard/ProblemsManagement"));
-const SubscribersManagement = lazy(() => import("./pages/dashboard/SubscribersManagement"));
-const NotificationsManagement = lazy(() => import("./pages/dashboard/NotificationsManagement"));
-const ContactMessagesManagement = lazy(() => import("./pages/dashboard/ContactMessagesManagement"));
+const Tenders = lazy(() => import("./pages/Tenders"));
 
 // Simple loading spinner for lazy-loaded components (not initial page load)
 const LoadingSpinner = () => (
@@ -93,7 +79,6 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <AuthProvider>
       <TooltipProvider>
         <Toaster />
         <Sonner />
@@ -119,43 +104,20 @@ const App = () => (
               <Route path="/e-services/problem-reporting" element={<ProblemReporting />} />
               <Route path="/announcements" element={<Announcements />} />
               <Route path="/announcements/:id" element={<AnnouncementDetail />} />
-              <Route path="/tenders" element={<Navigate to="/" replace />} />
+              <Route path="/tenders" element={<Tenders />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/privacy" element={<Privacy />} />
-              <Route path="/for-citizens" element={<Navigate to="/" replace />} />
+              <Route path="/for-citizens" element={<Navigate to="/services" replace />} />
               <Route path="/problem-reporting" element={<Navigate to="/e-services/problem-reporting" replace />} />
               <Route path="/problems" element={<Navigate to="/e-services/problem-reporting" replace />} />
               <Route path="/bill-calculator" element={<Navigate to="/e-services/bill-calculator" replace />} />
               <Route path="/verify-email" element={<VerifyEmail />} />
-
-              {/* Dashboard Routes */}
-              <Route path="/dashboard/login" element={<Login />} />
-              <Route
-                path="/dashboard"
-                element={
-                  <ProtectedRoute>
-                    <DashboardLayout />
-                  </ProtectedRoute>
-                }
-              >
-                <Route index element={<Dashboard />} />
-                <Route path="posts" element={<PostsManagement />} />
-                <Route path="tenders" element={<TendersManagement />} />
-                <Route path="documents" element={<DocumentsManagement />} />
-                <Route path="analytics" element={<Analytics />} />
-                <Route path="email-notifications" element={<EmailNotifications />} />
-                <Route path="problems" element={<ProblemsManagement />} />
-                <Route path="contact-messages" element={<ContactMessagesManagement />} />
-                <Route path="subscribers" element={<SubscribersManagement />} />
-                <Route path="notifications" element={<NotificationsManagement />} />
-              </Route>
 
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
         </BrowserRouter>
       </TooltipProvider>
-    </AuthProvider>
   </QueryClientProvider>
 );
 

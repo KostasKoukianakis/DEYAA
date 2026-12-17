@@ -22,5 +22,5 @@ export function heroTankFrameFromProgress(progress: number) {
 /** Phone/tablet hero — static tank image instead of scroll-scrubbed frames. */
 export function isHeroTankLightViewport() {
   if (typeof window === "undefined") return false;
-  return window.matchMedia(`(max-width: ${HERO_TANK_LIGHT_MAX_WIDTH}px)`).matches;
+  return window.matchMedia(`(max-width: ${HERO_TANK_LIGHT_MAX_WIDTH}px), (prefers-reduced-motion: reduce)`).matches;
 }

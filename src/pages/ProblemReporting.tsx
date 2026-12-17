@@ -20,7 +20,7 @@ import {
   Phone,
   Upload,
 } from "lucide-react";
-import { useCreateProblem } from "@/hooks/useProblems";
+import { useCreateProblem } from "@/integrations/wordpress/client";
 import { cn } from "@/lib/utils";
 import { problemReportValidationMessages } from "@/data/deyaaFormValidationMessages";
 import type { FormValidationIssue } from "@/data/deyaaFormValidationMessages";
@@ -285,7 +285,6 @@ export default function ProblemReporting() {
         location: formData.location || null,
         latitude: formData.latitude,
         longitude: formData.longitude,
-        status: "reported",
         priority: (formData.urgency as "low" | "medium" | "high" | "critical") || "medium",
         category:
           formData.problemType === "meter_issue"
@@ -293,12 +292,12 @@ export default function ProblemReporting() {
             : formData.problemType === "billing_issue"
               ? "billing"
               : "maintenance",
-        reported_by: null,
-        assigned_to: null,
-        images: [],
+        photos: formData.photos,
+        captchaToken,
+        name: formData.name,
         contact_phone: formData.phone || null,
         contact_email: formData.email || null,
-      } as Parameters<typeof createProblem.mutateAsync>[0]);
+      });
 
       setSubmittedId(created?.id ?? null);
       setIsSubmitted(true);
@@ -379,7 +378,7 @@ export default function ProblemReporting() {
               #{submittedId ? submittedId.slice(0, 8).toUpperCase() : "—"}
             </p>
             <p className="pe-report-studio__success-note">
-              Θα ενημερωθείτε για την εξέλιξη μέσω SMS και email. Για επείγοντα καλέστε{" "}
+              Για επείγοντα καλέστε{" "}
               <a href="tel:2825340208">28253-40208</a>.
             </p>
             <div className="pe-report-studio__actions">
@@ -463,12 +462,12 @@ export default function ProblemReporting() {
           </div>
 
           <div className="pe-report-studio__field">
-            <Label htmlFor="photos">Φωτογραφίες</Label>
+            <Label htmlFor="photos">Φωτογραφίες (έως 3, 2 MB ανά αρχείο)</Label>
             <input
               type="file"
               id="photos"
               multiple
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp"
               onChange={handleFileChange}
               className="sr-only"
             />

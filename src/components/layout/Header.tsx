@@ -2,8 +2,8 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { isEServicesSubpage as checkEServicesSubpage } from "@/lib/eServicesRoutes";
-import { subscribeScroll } from "@/lib/scrollControl";
-import deyaLogo from "@/pages/images/deya_logo.png";
+import { getLenisInstance, subscribeScroll } from "@/lib/scrollControl";
+import { SiteLogo } from "@/components/SiteLogo";
 import {
   SiteMenuOverlay,
   NavPhones,
@@ -32,7 +32,7 @@ export function Header() {
   const [menuActive, setMenuActive] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
   const [phonesOpen, setPhonesOpen] = useState(false);
-  const [selectedLanguage, setSelectedLanguage] = useState<Language>(languages[0]);
+  const selectedLanguage: Language = window.deyaa?.lang === "en" ? languages[1] : languages[0];
   const [navHidden, setNavHidden] = useState(false);
   const [scrollDirection, setScrollDirection] = useState<-1 | 0 | 1>(0);
   const [scrollY, setScrollY] = useState(() =>
@@ -162,12 +162,26 @@ export function Header() {
       return;
     }
 
+    const lenis = getLenisInstance();
+    // Cancel residual wheel momentum before locking the page.
+    lenis?.scrollTo(window.scrollY, { immediate: true });
     root.classList.add("site-menu-open");
 
     return () => {
       root.classList.remove("site-menu-open");
     };
   }, [menuActive]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      document.querySelector<HTMLButtonElement>(".site-nav-burger")?.focus({ preventScroll: true });
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
 
   return (
     <>
@@ -189,8 +203,7 @@ export function Header() {
       >
         <div className="site-nav-bar">
           <Link to="/" className="shrink-0">
-            <img
-              src={deyaLogo}
+            <SiteLogo
               alt="ΔΕΥΑΑ Logo"
               className={cn("site-nav-logo", heroChrome && "site-nav-logo--hero")}
             />
@@ -245,7 +258,9 @@ export function Header() {
                                 : "text-muted-foreground hover:bg-muted hover:text-primary",
                             )}
                             onClick={() => {
-                              setSelectedLanguage(lang);
+                              const url = new URL(window.location.href);
+                              url.searchParams.set("lang", lang.code.toLowerCase());
+                              window.location.assign(url);
                               setLanguageOpen(false);
                             }}
                           >

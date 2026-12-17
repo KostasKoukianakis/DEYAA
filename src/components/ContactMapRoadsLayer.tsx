@@ -74,7 +74,7 @@ export function ContactMapRoadsLayer() {
     const pinPan = pinPanRef.current;
     if (!layer || !pan || !pinPan) return;
 
-    const page = layer.closest(".contact-page");
+    const page = layer.closest<HTMLElement>(".contact-page");
     const hero = page?.querySelector(".contact-map-hero");
     if (!page || !hero) return;
 

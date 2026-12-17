@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Layout } from "@/components/layout/Layout";
-// import { AboutPageHero } from "@/components/about/AboutPageHero";
+import { AboutStructureSection } from "@/components/about/AboutStructureSection";
 import { AboutBoardMembersHero } from "@/components/about/AboutBoardMembersHero";
 import { AboutSkyShaderBg } from "@/components/about/AboutSkyShaderBg";
 import { AboutHistorySection } from "@/components/about/AboutHistorySection";
@@ -18,7 +18,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function About() {
   const location = useLocation();
-  const historySectionRef = useRef<HTMLElement>(null);
+  const historySectionRef = useRef<HTMLDivElement>(null);
   const historyScrollRef = useRef<HTMLDivElement>(null);
 
   useAboutHistoryTimelineScroll(historySectionRef, historyScrollRef);
@@ -26,11 +26,11 @@ export default function About() {
 
   useEffect(() => {
     if (!location.hash) return;
-    const target = document.querySelector(location.hash);
+    const target = document.getElementById(location.hash.slice(1));
     if (!target) return;
     const timer = window.setTimeout(() => {
-      target.scrollIntoView({ behavior: "smooth" });
       ScrollTrigger.refresh();
+      target.scrollIntoView({ behavior: "instant" });
     }, 120);
     return () => window.clearTimeout(timer);
   }, [location.hash]);
@@ -55,7 +55,6 @@ export default function About() {
       <main className="about-page">
         <AboutSkyShaderBg active={skyShaderActive} />
 
-        {/* <AboutPageHero /> */}
         <AboutBoardMembersHero />
 
         <AboutHistorySection
@@ -66,6 +65,8 @@ export default function About() {
         <AboutMissionHubSection />
 
         <AboutMissionAreasSection />
+
+        <AboutStructureSection />
 
         <AboutSustainWaterTravel />
       </main>

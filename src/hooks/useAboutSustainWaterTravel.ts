@@ -393,7 +393,7 @@ export function useAboutSustainWaterTravel({ travelRef }: UseAboutSustainWaterTr
     let travelEnabled = false;
     let approachShare = 0.32;
     let phases: PhaseMarkers = computePhaseMarkers(approachShare);
-    let resizeTimer: ReturnType<typeof setTimeout>;
+    let resizeTimer: number;
 
     const getMissionNodes = () => {
       const imageSlot = document.querySelector<HTMLElement>(".about-mission-areas__image-slot");

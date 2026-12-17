@@ -28,6 +28,10 @@ export function PalladioServicesPage({ headline, intro, sections }: PalladioServ
     const fromHash = getServiceTabIdFromHash(location.hash);
     if (fromHash) {
       setActiveId(fromHash);
+      const frame = requestAnimationFrame(() => {
+        document.getElementById("services-content")?.scrollIntoView({ behavior: "instant" });
+      });
+      return () => cancelAnimationFrame(frame);
     }
   }, [location.hash]);
 
